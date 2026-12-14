@@ -915,15 +915,28 @@ function notify(title, message) {
         .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
         .form-textarea { min-height: 64px; resize: vertical; }
         .form-toggle { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 8px; font-size: 13px; cursor: pointer; user-select: none; }
-        .additional-category-toggle { list-style: none; cursor: pointer; user-select: none; }
-        .additional-category-toggle .alt-url-hint { margin-top: 0; }
+        .additional-category-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 10px 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); list-style: none; cursor: pointer; user-select: none; transition: border-color 0.15s, background 0.15s; }
+        .additional-category-toggle:hover, .additional-category-toggle:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+        .additional-category-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         .additional-category-toggle::-webkit-details-marker { display: none; }
-        .additional-category-toggle::after { content: "展开"; margin-left: auto; color: var(--accent); font-size: 11px; font-weight: 600; }
-        #additionalCategoryWrap[open] .additional-category-toggle::after { content: "收起"; }
-        .additional-category-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        .additional-category-heading { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
+        .additional-category-title-row { display: flex; align-items: center; gap: 7px; }
+        .additional-category-toggle .additional-category-title { color: var(--text); font-size: 13px; font-weight: 700; line-height: 1.2; }
+        .additional-category-heading .additional-category-count { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 7px; background: var(--hover); color: var(--muted); font-size: 10px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+        #additionalCategoryWrap.has-selection .additional-category-count { background: var(--accent); color: #fff; }
+        .additional-category-heading > .additional-category-summary { overflow: hidden; color: var(--muted); font-size: 10px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+        .additional-category-toggle .additional-category-action { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px; border-radius: 999px; padding: 6px 9px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; line-height: 1; }
+        .additional-category-action > span { color: #fff; font-size: 11px; font-weight: 700; }
+        .additional-category-arrow { width: 12px; height: 12px; transition: transform 0.15s; }
+        #additionalCategoryWrap[open] .additional-category-toggle { border-color: var(--accent); border-radius: 10px 10px 0 0; }
+        #additionalCategoryWrap[open] .additional-category-arrow { transform: rotate(180deg); }
+        .additional-category-hint { margin: 0; padding: 8px 10px; border-right: 1px solid var(--accent); border-left: 1px solid var(--accent); background: var(--accent-soft); color: var(--muted); font-size: 10px; line-height: 1.45; }
+        .additional-category-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0 8px 8px; border: 1px solid var(--accent); border-top: 0; border-radius: 0 0 10px 10px; background: var(--panel); }
         .additional-category-option { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 12px; }
+        .additional-category-option.is-selected { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
         .additional-category-option label { display: flex; align-items: center; gap: 6px; min-width: 0; cursor: pointer; }
-        .additional-category-sub { width: 100%; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); font-size: 11px; }
+        .additional-category-option input { flex: 0 0 auto; margin: 0; accent-color: var(--accent); }
+        .additional-category-sub { width: 100%; padding: 5px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font-size: 11px; }
         .additional-category-option:hover { border-color: var(--accent); background: var(--accent-soft); }
         .additional-category-option span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .form-toggle input { margin: 0; }
@@ -1028,7 +1041,7 @@ function notify(title, message) {
         <div class="form-row"><textarea id="pageDescription" class="form-textarea" placeholder="网页描述（可选）"></textarea></div>
         <div class="form-row"><select id="pageCategory" class="form-select"></select></div>
         <div class="form-row" id="subCategoryWrap" style="display:none;"><select id="pageSubCategory" class="form-select"></select></div>
-        <details class="form-row" id="additionalCategoryWrap" style="display:none;"><summary class="form-row-head additional-category-toggle"><span>附加分类</span><span class="alt-url-hint">网站仍归属于主分类</span></summary><div id="additionalCategoryOptions" class="additional-category-options"></div></details>
+        <details class="form-row" id="additionalCategoryWrap" style="display:none;"><summary class="form-row-head additional-category-toggle" aria-controls="additionalCategoryOptions"><span class="additional-category-heading"><span class="additional-category-title-row"><span class="additional-category-title">附加分类</span><span id="additionalCategoryCount" class="additional-category-count" aria-live="polite">未选择</span></span><span id="additionalCategorySummary" class="additional-category-summary">可添加到其他分类，主分类保持不变</span></span><span class="additional-category-action"><span id="additionalCategoryAction">选择</span><svg class="additional-category-arrow" aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary><p class="additional-category-hint">可勾选多个其他分类，也可以指定附加到该分类下的二级分类。</p><div id="additionalCategoryOptions" class="additional-category-options" role="group" aria-label="选择附加分类"></div></details>
         <div class="form-row"><input id="pageIcon" class="form-input" type="text" placeholder="图标地址（可选）"></div>
         <div class="form-row">
             <label class="form-toggle" title="置顶后会显示在首页顶部的「置顶/常用」区域">
@@ -1088,6 +1101,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const subCategorySelect = document.getElementById('pageSubCategory');
     const additionalCategoryWrap = document.getElementById('additionalCategoryWrap');
     const additionalCategoryOptions = document.getElementById('additionalCategoryOptions');
+    const additionalCategoryCount = document.getElementById('additionalCategoryCount');
+    const additionalCategorySummary = document.getElementById('additionalCategorySummary');
+    const additionalCategoryAction = document.getElementById('additionalCategoryAction');
     const addAltUrlBtn = document.getElementById('addAltUrl');
     const altUrlList = document.getElementById('altUrlList');
     const iconInput = document.getElementById('pageIcon');
@@ -1130,6 +1146,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             !subCategorySelect ||
             !additionalCategoryWrap ||
             !additionalCategoryOptions ||
+            !additionalCategoryCount ||
+            !additionalCategorySummary ||
+            !additionalCategoryAction ||
             !addAltUrlBtn ||
             !altUrlList ||
             !iconInput ||
@@ -1735,6 +1754,19 @@ document.addEventListener('DOMContentLoaded', async () => {
             .join(' / ');
     };
 
+    const updateAdditionalCategoryHeader = () => {
+        const selectedCount = currentAdditionalCategoryLocations.length;
+        const selectedLocations = currentAdditionalCategoryLocations.map(location =>
+            getLocationText(location.categoryId, location.subCategoryId)
+        );
+        additionalCategoryCount.textContent = selectedCount ? '已选 ' + selectedCount + ' 项' : '未选择';
+        additionalCategorySummary.textContent = selectedCount
+            ? '已选位置：' + selectedLocations.join('、')
+            : '可添加到其他分类，主分类保持不变';
+        additionalCategoryWrap.classList.toggle('has-selection', selectedCount > 0);
+        additionalCategoryAction.textContent = additionalCategoryWrap.open ? '收起' : '选择';
+    };
+
     const getSaveActionText = () => editingLinkId ? '更新记录' : '新建记录';
 
     const getSavePendingText = () => editingLinkId ? '更新中...' : '新建中...';
@@ -1822,7 +1854,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (availableCategories.length === 0) {
             additionalCategoryWrap.style.display = 'none';
+            additionalCategoryWrap.open = false;
             additionalCategoryOptions.innerHTML = '';
+            updateAdditionalCategoryHeader();
             return;
         }
 
@@ -1832,10 +1866,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             const checked = locations.length > 0;
             const selectedSub = locations.find(location => location.subCategoryId)?.subCategoryId || '';
             const subOptions = Array.isArray(cat.subcategories) && cat.subcategories.length
-                ? \`<select class="additional-category-sub" data-additional-category-sub="\${escapeHtml(cat.id)}"><option value="">附加到一级分类主列表</option>\${cat.subcategories.map(sub => \`<option value="\${escapeHtml(sub.id)}" \${sub.id === selectedSub ? 'selected' : ''}>附加到：\${escapeHtml(sub.name)}</option>\`).join('')}</select>\`
+                ? \`<select class="additional-category-sub" data-additional-category-sub="\${escapeHtml(cat.id)}" aria-label="附加分类位置：\${escapeHtml(cat.name)}"><option value="">附加到一级分类主列表</option>\${cat.subcategories.map(sub => \`<option value="\${escapeHtml(sub.id)}" \${sub.id === selectedSub ? 'selected' : ''}>附加到：\${escapeHtml(sub.name)}</option>\`).join('')}</select>\`
                 : '';
-            return \`<div class="additional-category-option"><label><input type="checkbox" data-additional-category-id="\${escapeHtml(cat.id)}" \${checked ? 'checked' : ''}><span>\${escapeHtml(cat.name)}</span></label>\${checked ? subOptions : ''}</div>\`;
+            return \`<div class="additional-category-option\${checked ? ' is-selected' : ''}"><label><input type="checkbox" data-additional-category-id="\${escapeHtml(cat.id)}" aria-label="添加到分类：\${escapeHtml(cat.name)}" \${checked ? 'checked' : ''}><span>\${escapeHtml(cat.name)}</span></label>\${checked ? subOptions : ''}</div>\`;
         }).join('');
+        updateAdditionalCategoryHeader();
     };
 
     const getSelectedAdditionalCategoryLocations = () => Array.from(
@@ -2343,6 +2378,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     additionalCategoryOptions.addEventListener('change', () => {
         currentAdditionalCategoryLocations = getSelectedAdditionalCategoryLocations();
         renderAdditionalCategoryOptions(currentAdditionalCategoryLocations);
+    });
+    additionalCategoryWrap.addEventListener('toggle', () => {
+        additionalCategoryAction.textContent = additionalCategoryWrap.open ? '收起' : '选择';
     });
     urlInput.addEventListener('input', () => {
         clearSavedFeedbackIfDirty();
